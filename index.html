@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gifts for you 🎁</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-a:#FFF7FB;
+    --bg-b:#F3E8FF;
+    --bubblegum:#FF8FC0;
+    --bubblegum-deep:#FF5DA2;
+    --lilac:#C9A6FF;
+    --lilac-deep:#9B6BFF;
+    --plum:#3B1E40;
+    --gold:#F2C14E;
+    --white:#FFFFFF;
+    --card-shadow: 0 10px 30px rgba(123, 47, 95, 0.14);
+    --soft-shadow: 0 4px 14px rgba(123, 47, 95, 0.10);
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; }
+  body, input, button, select{ font-family:'Quicksand', sans-serif; }
+  h1,h2,h3,.heading-font{ font-family:'Fredoka', sans-serif; }
+  .script{ font-family:'Caveat', cursive; }
+
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(201,166,255,0.35), transparent 45%),
+      radial-gradient(circle at 88% 82%, rgba(255,143,192,0.30), transparent 45%),
+      linear-gradient(160deg, var(--bg-a), var(--bg-b));
+    color:var(--plum);
+    overflow-x:hidden;
+  }
+
+  /* ---------- Welcome overlay ---------- */
+  .welcome-overlay{
+    position:fixed; inset:0; z-index:1000;
+    display:flex; align-items:center; justify-content:center;
+    background: radial-gradient(circle at 50% 30%, rgba(255,217,236,0.92), rgba(201,166,255,0.92));
+    backdrop-filter: blur(6px);
+    transition: opacity .45s ease, visibility .45s ease;
+  }
+  .welcome-overlay.hidden{ opacity:0; visibility:hidden; pointer-events:none; }
+
+  /* ---------- Rotate gate ---------- */
+  .rotate-overlay{
+    position:fixed; inset:0; z-index:1100;
+    display:flex; align-items:center; justify-content:center;
+    background: radial-gradient(circle at 50% 35%, rgba(255,196,222,0.96), rgba(155,107,255,0.96));
+    backdrop-filter: blur(6px);
+    transition: opacity .55s ease, visibility .55s ease;
+  }
+  .rotate-overlay.hidden{ opacity:0; visibility:hidden; pointer-events:none; }
+  .rotate-content{ text-align:center; max-width:340px; padding:0 24px; }
+  .rotate-icon{
+    font-size:3.6rem; display:inline-block; margin-bottom:14px;
+    animation: rotateHint 1.8s ease-in-out infinite;
+    transition: opacity 1s ease, transform 1s ease;
+  }
+  @keyframes rotateHint{ 0%,100%{ transform:rotate(0deg);} 30%{ transform:rotate(-18deg);} 65%{ transform:rotate(18deg);} }
+  .rotate-message{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:1.2rem; color:#fff; line-height:1.6; text-shadow:0 2px 10px rgba(123,47,95,0.35); }
+  .rot-word{
+    display:inline-block; margin:0 3px;
+    transition: opacity 1.1s ease, transform 1.1s ease;
+    transition-delay: calc(var(--i) * 90ms);
+  }
+  .rotate-overlay.destroying .rot-word{
+    opacity:0;
+    transform: translateY(-46px) rotate(calc(var(--i) * 5deg - 20deg)) scale(0.7);
+  }
+  .rotate-overlay.destroying .rotate-icon{ opacity:0; transform:scale(0.4) rotate(180deg); }
+  .heart-dust{ position:absolute; pointer-events:none; animation: driftFade 2.2s ease forwards; }
+  @keyframes driftFade{
+    0%{ opacity:0; transform:translateY(0) scale(0.6); }
+    18%{ opacity:1; }
+    100%{ opacity:0; transform:translateY(-130px) scale(1.15); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .rotate-icon{ animation:none; }
+  }
+  .welcome-card{
+    position:relative;
+    background: var(--white);
+    border-radius:28px;
+    padding:44px 40px 38px;
+    width:min(420px, 86vw);
+    text-align:center;
+    box-shadow: 0 24px 60px rgba(123,47,95,0.30);
+    border: 2px solid #ffe1f0;
+    animation: pop-in .5s cubic-bezier(.2,1.4,.4,1) both;
+  }
+  @keyframes pop-in{ from{ transform:scale(.85); opacity:0; } to{ transform:scale(1); opacity:1; } }
+  .welcome-sparkles{ font-size:1.6rem; letter-spacing:8px; margin-bottom:6px; }
+  .welcome-card h1{ margin:0 0 4px; font-size:1.8rem; color:var(--bubblegum-deep); }
+  .welcome-card .signature{ font-family:'Caveat',cursive; font-size:2.4rem; font-weight:700; color:var(--lilac-deep); margin:2px 0; }
+  .welcome-card .subtext{ margin:0 0 22px; font-weight:600; color:var(--plum); opacity:.8; }
+  #startBtn{
+    border:none; cursor:pointer; padding:13px 30px; border-radius:999px;
+    font-family:'Fredoka',sans-serif; font-weight:600; font-size:1rem; color:#fff;
+    background: linear-gradient(135deg, var(--bubblegum), var(--lilac-deep));
+    box-shadow: 0 8px 20px rgba(255,93,162,0.35);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  #startBtn:hover{ transform:translateY(-2px) scale(1.03); box-shadow:0 12px 26px rgba(255,93,162,0.45); }
+  #startBtn:active{ transform:translateY(0) scale(.98); }
+
+  .floaty{ position:absolute; font-size:1.4rem; opacity:.8; animation: float 6s ease-in-out infinite; pointer-events:none; }
+  .floaty.f1{ top:8%; left:10%; animation-delay:0s; }
+  .floaty.f2{ top:16%; right:12%; animation-delay:1.2s; font-size:1.1rem; }
+  .floaty.f3{ bottom:12%; left:14%; animation-delay:2.1s; font-size:1.2rem; }
+  .floaty.f4{ bottom:18%; right:10%; animation-delay:.6s; }
+  @keyframes float{ 0%,100%{ transform:translateY(0) rotate(0deg);} 50%{ transform:translateY(-14px) rotate(8deg);} }
+  @media (prefers-reduced-motion: reduce){
+    .floaty{ animation:none; }
+    .welcome-card{ animation:none; }
+  }
+
+  /* ---------- App shell ---------- */
+  .app{ display:flex; flex-direction:column; min-height:100vh; }
+
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; flex-wrap:wrap; gap:14px;
+    padding:14px 22px;
+    background:rgba(255,255,255,0.82);
+    backdrop-filter: blur(10px);
+    box-shadow: var(--soft-shadow);
+  }
+  .brand{ display:flex; align-items:center; gap:6px; font-size:1.3rem; font-weight:700; color:var(--bubblegum-deep); margin-right:auto; }
+  .brand-text{
+    background:linear-gradient(135deg, var(--bubblegum-deep), var(--lilac-deep));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .brand .dot{ color:var(--lilac-deep); }
+
+  .topbar-group{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .topbar select, .topbar input[type=number]{
+    border:2px solid #f3d3e6; border-radius:12px; padding:8px 10px;
+    font-weight:600; color:var(--plum); background:#fff; font-size:0.85rem;
+  }
+  .topbar input[type=number]{ width:72px; }
+  .icon-btn{
+    border:none; cursor:pointer; border-radius:12px; padding:9px 14px;
+    font-family:'Fredoka',sans-serif; font-weight:600; font-size:0.85rem;
+    background:#fff; color:var(--plum); border:2px solid #f3d3e6;
+    display:flex; align-items:center; gap:6px;
+    transition: transform .12s ease, background .12s ease;
+  }
+  .icon-btn:hover{ background:#fff0f7; transform:translateY(-1px); }
+  .icon-btn:active{ transform:translateY(0) scale(.96); }
+  .icon-btn.primary{
+    background:linear-gradient(135deg, var(--bubblegum), var(--bubblegum-deep));
+    color:#fff; border:none; box-shadow:0 6px 16px rgba(255,93,162,0.30);
+  }
+  .icon-btn.primary:hover{ filter:brightness(1.05); }
+  .icon-btn.eraser-active{
+    background:#ff4d4d !important;
+    color:#fff !important;
+    border-color:#ff4d4d !important;
+    box-shadow:0 0 15px rgba(255,77,77,.35);
+  }
+
+  /* ---------- Workspace ---------- */
+  .workspace{ flex:1; display:flex; gap:18px; padding:18px 22px 28px; align-items:flex-start; }
+
+  .sidebar{
+    width:290px; flex-shrink:0;
+    background:rgba(255,255,255,0.85);
+    border-radius:22px; box-shadow:var(--card-shadow);
+    padding:18px; max-height:calc(100vh - 110px); overflow-y:auto;
+  }
+  .sidebar h2{ font-size:0.95rem; margin:0 0 4px; color:var(--bubblegum-deep); }
+  .sidebar .hint{ font-size:0.75rem; color:var(--plum); opacity:.6; margin:0 0 12px; font-weight:600; }
+
+  .brush-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:18px; }
+  .brush-btn{
+    display:flex; flex-direction:column; align-items:center; gap:5px;
+    background:#fff; border:2px solid transparent; border-radius:16px;
+    padding:7px 4px 8px; cursor:pointer; transition: all .15s ease;
+  }
+  .brush-btn:hover{ transform:translateY(-2px); box-shadow:var(--soft-shadow); }
+  .brush-btn.active{
+    border-color:var(--bubblegum-deep);
+    background:linear-gradient(160deg,#fff,#fff0f7);
+    box-shadow:0 0 0 4px rgba(255,143,192,0.18);
+  }
+  .brush-btn canvas{ background:#fff6fa; border-radius:9px; display:block; }
+  .brush-btn span{ font-size:0.66rem; font-weight:700; text-align:center; line-height:1.1; color:var(--plum); }
+
+  .divider{ height:1px; background:linear-gradient(90deg,transparent,#f3d3e6,transparent); margin:14px 0; }
+
+  .control-block{ margin-bottom:16px; }
+  .control-label{ display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700; margin-bottom:6px; color:var(--plum); }
+  .control-label span.val{ color:var(--bubblegum-deep); }
+
+  input[type=range]{ -webkit-appearance:none; width:100%; height:6px; border-radius:999px; background:linear-gradient(90deg,#ffd6e8,#d8c2ff); outline:none; }
+  input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:20px; height:20px; border-radius:50%; background:#fff; border:4px solid var(--bubblegum-deep); cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.2); }
+  input[type=range]::-moz-range-thumb{ width:20px; height:20px; border-radius:50%; background:#fff; border:4px solid var(--bubblegum-deep); cursor:pointer; }
+
+  .swatch-grid{ display:grid; grid-template-columns:repeat(6, 1fr); gap:7px; margin-bottom:10px; }
+  .swatch{ width:100%; aspect-ratio:1; border-radius:9px; cursor:pointer; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,0.18); transition:transform .12s ease; }
+  .swatch:hover{ transform:scale(1.08); }
+  .swatch.active{ outline:3px solid var(--bubblegum-deep); outline-offset:1px; transform:scale(1.05); }
+
+  .custom-color-row{ display:flex; align-items:center; gap:8px; }
+  .custom-color-row input[type=color]{ width:38px; height:32px; border:none; border-radius:8px; padding:0; cursor:pointer; background:none; }
+  .custom-color-row span{ font-size:0.75rem; font-weight:600; opacity:.7; }
+
+  /* ---------- Canvas stage ---------- */
+  .canvas-stage{
+    flex:1; min-width:0;
+    display:flex; align-items:flex-start; justify-content:center;
+    padding:24px;
+    background-image: radial-gradient(rgba(155,107,255,0.10) 1.4px, transparent 1.4px);
+    background-size:22px 22px;
+    border-radius:24px;
+  }
+  .canvas-card{
+    background:#fff; padding:16px; border-radius:22px; box-shadow:var(--card-shadow);
+    border:2px solid #fff;
+  }
+  #board{
+    display:block; border-radius:10px; touch-action:none;
+    cursor: crosshair;
+    max-width:98vw; max-height:88vh; width:auto; height:auto;
+    box-shadow: inset 0 0 0 1px #f1dfe9;
+  }
+
+  .credit{
+    text-align:center; padding:10px 0 18px; font-family:'Caveat',cursive; font-size:1.1rem; color:var(--plum); opacity:.65;
+  }
+
+  @media (max-width: 900px){
+    .workspace{ flex-direction:column; }
+    .sidebar{ width:100%; max-height:none; }
+    .brush-grid{ grid-template-columns:repeat(4, 1fr); }
+    #board{ max-width:90vw; }
+    .canvas-stage{ padding:6px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ===== Rotate gate ===== -->
+  <div class="rotate-overlay hidden" id="rotateOverlay">
+    <div class="rotate-content">
+      <div class="rotate-icon">📱</div>
+      <p class="rotate-message">
+        <span class="rot-word" style="--i:0">rotate</span>
+        <span class="rot-word" style="--i:1">your</span>
+        <span class="rot-word" style="--i:2">camera</span>
+        <span class="rot-word" style="--i:3">to</span>
+        <span class="rot-word" style="--i:4">get</span>
+        <span class="rot-word" style="--i:5">a</span>
+        <span class="rot-word" style="--i:6">betta</span>
+        <span class="rot-word" style="--i:7">experience</span>
+        <span class="rot-word" style="--i:8">hehehehe</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- ===== Welcome overlay ===== -->
+  <div class="welcome-overlay hidden" id="welcomeOverlay">
+    <span class="floaty f1">🎀</span>
+    <span class="floaty f2">*</span>
+    <span class="floaty f3">💗</span>
+    <span class="floaty f4">🌸</span>
+    <div class="welcome-card">
+      <div class="welcome-sparkles">* *</div>
+      <h1>Gifts for you</h1>
+      <p class="signature">made by Tracy</p>
+      <p class="subtext">hope you like it <3</p>
+      <button id="startBtn">Let's create *</button>
+    </div>
+  </div>
+
+  <!-- ===== App ===== -->
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-text">Gifts for you</span><span class="dot">.</span></div>
+
+      <div class="topbar-group">
+        <select id="sizeSelect">
+          <option value="600x450">Small · 600×450</option>
+          <option value="900x650" selected>Medium · 900×650</option>
+          <option value="1200x850">Large · 1200×850</option>
+          <option value="800x800">Square · 800×800</option>
+          <option value="700x1000">Portrait · 700×1000</option>
+          <option value="custom">Custom…</option>
+        </select>
+        <input type="number" id="customW" placeholder="W" min="200" max="1800" style="display:none;">
+        <input type="number" id="customH" placeholder="H" min="200" max="1800" style="display:none;">
+        <button class="icon-btn" id="applyCustom" style="display:none;">Apply</button>
+      </div>
+
+      <div class="topbar-group">
+        <button class="icon-btn" id="undoBtn" title="Undo (Ctrl+Z)">↺ Undo</button>
+        <button class="icon-btn" id="eraserBtn" title="Eraser">Eraser</button><button class="icon-btn" id="clearBtn" title="Clear canvas">Clear</button>
+        <button class="icon-btn primary" id="downloadBtn" title="Download as PNG">Save PNG</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <h2>🖋️ Pens</h2>
+        <p class="hint">for love notes & little doodles</p>
+        <div class="brush-grid" id="penGrid"></div>
+
+        <div class="divider"></div>
+
+        <h2>✿ Brushes</h2>
+        <p class="hint">tap one, then drag on the canvas</p>
+        <div class="brush-grid" id="brushGrid"></div>
+
+        <div class="divider"></div>
+
+        <div class="control-block">
+          <div class="control-label">Brush Size <span class="val" id="sizeVal">20px</span></div>
+          <input type="range" id="sizeRange" min="2" max="120" value="20">
+        </div>
+        <div class="control-block">
+          <div class="control-label">Opacity <span class="val" id="opacityVal">100%</span></div>
+          <input type="range" id="opacityRange" min="5" max="100" value="100">
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="control-block">
+          <div class="control-label">Color</div>
+          <div class="swatch-grid" id="swatchGrid"></div>
+          <div class="custom-color-row">
+            <input type="color" id="customColor" value="#FF5DA2">
+            <span>custom shade</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Canvas -->
+      <main class="canvas-stage">
+        <div class="canvas-card">
+          <canvas id="board"></canvas>
+        </div>
+      </main>
+    </div>
+
+    <div class="credit">made with <3 by Tracy</div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ Color helpers ============ */
+  function withAlpha(hex, a){
+    hex = hex.replace('#','');
+    if(hex.length===3) hex = hex.split('').map(c=>c+c).join('');
+    const r=parseInt(hex.substring(0,2),16), g=parseInt(hex.substring(2,4),16), b=parseInt(hex.substring(4,6),16);
+    return `rgba(${r},${g},${b},${Math.max(0,Math.min(1,a))})`;
+  }
+  function lighten(hex, amt){
+    hex = hex.replace('#','');
+    if(hex.length===3) hex = hex.split('').map(c=>c+c).join('');
+    const r=parseInt(hex.substring(0,2),16), g=parseInt(hex.substring(2,4),16), b=parseInt(hex.substring(4,6),16);
+    const nr=Math.round(r+(255-r)*amt), ng=Math.round(g+(255-g)*amt), nb=Math.round(b+(255-b)*amt);
+    return `rgb(${nr},${ng},${nb})`;
+  }
+
+  /* ============ Shape paths ============ */
+  function sparklePath(ctx,x,y,r){
+    ctx.beginPath();
+    ctx.moveTo(x, y-r);
+    ctx.quadraticCurveTo(x, y, x+r, y);
+    ctx.quadraticCurveTo(x, y, x, y+r);
+    ctx.quadraticCurveTo(x, y, x-r, y);
+    ctx.quadraticCurveTo(x, y, x, y-r);
+    ctx.closePath();
+  }
+  function heartPath(ctx, cx, cy, size){
+    const top = size*0.3;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy+top);
+    ctx.bezierCurveTo(cx, cy, cx-size/2, cy, cx-size/2, cy+top);
+    ctx.bezierCurveTo(cx-size/2, cy+(size+top)/2, cx, cy+(size+top)/2, cx, cy+size);
+    ctx.bezierCurveTo(cx, cy+(size+top)/2, cx+size/2, cy+(size+top)/2, cx+size/2, cy+top);
+    ctx.bezierCurveTo(cx+size/2, cy, cx, cy, cx, cy+top);
+    ctx.closePath();
+  }
+
+  /* ============ Brush registry ============ */
+  const BRUSHES = {
+    round:{
+      name:'Soft Round', spacing:0.15, pressureSensitive:true, composite:'source-over',
+      stamp(ctx,x,y,size,color,opacity){
+        const r=Math.max(0.5,size/2);
+        const g=ctx.createRadialGradient(x,y,0,x,y,r);
+        g.addColorStop(0, withAlpha(color,opacity));
+        g.addColorStop(0.7, withAlpha(color,opacity*0.9));
+        g.addColorStop(1, withAlpha(color,0));
+        ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+      }
+    },
+    ballpoint:{
+      name:'Ballpoint', spacing:0.1, pressureSensitive:true, composite:'source-over',
+      stamp(ctx,x,y,size,color,opacity,angle,speedFactor){
+        if((speedFactor||0)>0.85 && Math.random()<0.22) return; // ballpoint skips a touch at speed, like the real thing
+        const r=Math.max(0.35,size*0.14);
+        ctx.fillStyle=withAlpha(color, Math.min(1,opacity*1.0));
+        ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+      }
+    },
+    fountain:{
+      name:'Fountain Pen', spacing:0.1, pressureSensitive:false, composite:'source-over',
+      stamp(ctx,x,y,size,color,opacity,angle){
+        const nib=Math.PI/3;
+        const perp=Math.abs(Math.sin((angle||0)-nib));
+        const w=Math.max(0.6, size*(0.10+0.30*perp));
+        ctx.fillStyle=withAlpha(color, opacity*0.95);
+        ctx.beginPath(); ctx.arc(x,y,w/2,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle=withAlpha(color, opacity*0.05); // faint ink bleed halo
+        ctx.beginPath(); ctx.arc(x,y,w*1.5,0,Math.PI*2); ctx.fill();
+      }
+    },
+    gel:{
+      name:'Gel Pen', spacing:0.1, pressureSensitive:false, composite:'source-over',
+      stamp(ctx,x,y,size,color,opacity){
+        const r=size*0.22;
+        ctx.fillStyle=withAlpha(color,opacity);
+        ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle=withAlpha(lighten(color,0.55), opacity*0.55); // glossy sheen
+        ctx.beginPath(); ctx.arc(x-r*0.3,y-r*0.3,r*0.35,0,Math.PI*2); ctx.fill();
+      }
+    },
+    marker:{
+      name:'Marker', spacing:0.1, pressureSensitive:false, composite:'source-over',
+      stamp(ctx,x,y,size,color,opacity){
+        ctx.fillStyle=withAlpha(color, opacity*0.6);
+        ctx.beginPath(); ctx.arc(x,y,size*0.5,0,Math.PI*2); ctx.fill();
+      }
+    },
+    highlighter:{
+      name:'Highlighter', spacing:0.1, pressureSensitive:false, composite:'source-over',
+      stamp(ctx,x,y,size,color,opacity){
+        ctx.fillStyle=withAlpha(color, opacity*0.28);
+        ctx.beginPath(); ctx.arc(x,y,size*0.65,0,Math.PI*2); ctx.fill();
+      }
+    },
+    watercolor:{
+      name:'Watercolor', spacing:0.45, pressureSensitive:false, composite:'multiply',
+      stamp(ctx,x,y,size,color,opacity){
+        const jx=(Math.random()-0.5)*size*0.3, jy=(Math.random()-0.5)*size*0.3;
+        const r=size*(0.5+Math.random()*0.3);
+        const g=ctx.createRadialGradient(x+jx,y+jy,0,x+jx,y+jy,r);
+        const a=opacity*(0.07+Math.random()*0.06);
+        g.addColorStop(0, withAlpha(color,a));
+        g.addColorStop(1, withAlpha(color,0));
+        ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x+jx,y+jy,r,0,Math.PI*2); ctx.fill();
+      }
+    },
+    pencil:{
+      name:'Pencil', spacing:0.2, pressureSensitive:true, composite:'source-over',
+      stamp(ctx,x,y,size,color,opacity){
+        const n=4+Math.floor(Math.random()*4);
+        for(let i=0;i<n;i++){
+          const a=Math.random()*Math.PI*2, d=Math.random()*size*0.35;
+          ctx.fillStyle=withAlpha(color, opacity*(0.15+Math.random()*0.25));
+          ctx.beginPath(); ctx.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,0.5+Math.random()*0.9,0,Math.PI*2); ctx.fill();
+        }
+      }
+    },
+    charcoal:{
+      name:'Charcoal', spacing:0.25, pressureSensitive:true, composite:'source-over',
+      stamp(ctx,x,y,size,color,opacity){
+        ctx.fillStyle=withAlpha(color,opacity*0.05);
+        ctx.beginPath(); ctx.arc(x,y,size*0.5,0,Math.PI*2); ctx.fill();
+        const n=8+Math.floor(Math.random()*8);
+        for(let i=0;i<n;i++){
+          const a=Math.random()*Math.PI*2, d=Math.random()*size*0.55;
+          ctx.fillStyle=withAlpha(color, opacity*(0.06+Math.random()*0.18));
+          ctx.beginPath(); ctx.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,0.8+Math.random()*1.8,0,Math.PI*2); ctx.fill();
+        }
+      }
+    },
+    crayon:{
+      name:'Crayon', spacing:0.15, pressureSensitive:false, composite:'source-over',
+      stamp(ctx,x,y,size,color,opacity){
+        const r=size*0.45*(0.9+Math.random()*0.2);
+        ctx.fillStyle=withAlpha(color,opacity*0.5);
+        ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+        const n=3+Math.floor(Math.random()*3);
+        for(let i=0;i<n;i++){
+          const a=Math.random()*Math.PI*2, d=Math.random()*size*0.4;
+          ctx.fillStyle=withAlpha(color, opacity*(0.1+Math.random()*0.2));
+          ctx.beginPath(); ctx.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,0.6+Math.random()*1,0,Math.PI*2); ctx.fill();
+        }
+      }
+    },
+    chalk:{
+      name:'Chalk', spacing:0.22, pressureSensitive:false, composite:'source-over',
+      stamp(ctx,x,y,size,color,opacity){
+        const n=6+Math.floor(Math.random()*6);
+        for(let i=0;i<n;i++){
+          const a=Math.random()*Math.PI*2, d=Math.random()*size*0.7;
+          ctx.fillStyle=withAlpha(color, opacity*(0.04+Math.random()*0.11));
+          ctx.beginPath(); ctx.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,1+Math.random()*1.8,0,Math.PI*2); ctx.fill();
+        }
+      }
+    },
+    calligraphy:{
+      name:'Calligraphy', spacing:0.12, pressureSensitive:false, composite:'source-over',
+      stamp(ctx,x,y,size,color,opacity,angle){
+        const nib=-Math.PI/4;
+        const perp=Math.abs(Math.sin((angle||0)-nib));
+        const w=Math.max(1,size*(0.12+0.88*perp));
+        ctx.save(); ctx.translate(x,y); ctx.rotate(nib);
+        ctx.fillStyle=withAlpha(color,opacity*0.95);
+        ctx.fillRect(-w/2,-w/2,w,w);
+        ctx.restore();
+      }
+    },
+    airbrush:{
+      name:'Airbrush', spacing:0.5, pressureSensitive:false, composite:'source-over',
+      stamp(ctx,x,y,size,color,opacity){
+        const n=10+Math.floor(Math.random()*10);
+        for(let i=0;i<n;i++){
+          const a=Math.random()*Math.PI*2, d=Math.sqrt(Math.random())*size*0.9;
+          ctx.fillStyle=withAlpha(color, opacity*(0.2+Math.random()*0.3));
+          ctx.beginPath(); ctx.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,0.5+Math.random()*1.5,0,Math.PI*2); ctx.fill();
+        }
+      }
+    },
+    glitter:{
+      name:'Glitter', spacing:0.4, pressureSensitive:false, composite:'source-over',
+      stamp(ctx,x,y,size,color,opacity){
+        const shimmer=['#FFFFFF','#F2C14E',color,'#FFD1E8'];
+        const n=2+Math.floor(Math.random()*3);
+        for(let i=0;i<n;i++){
+          const a=Math.random()*Math.PI*2, d=Math.random()*size*0.6;
+          const dx=x+Math.cos(a)*d, dy=y+Math.sin(a)*d;
+          const r=1.5+Math.random()*(size*0.12);
+          const c=shimmer[Math.floor(Math.random()*shimmer.length)];
+          ctx.save();
+          ctx.translate(dx,dy); ctx.rotate(Math.random()*Math.PI);
+          ctx.shadowBlur=4; ctx.shadowColor=c;
+          ctx.fillStyle=withAlpha(c,opacity);
+          sparklePath(ctx,0,0,r); ctx.fill();
+          ctx.restore();
+        }
+      }
+    },
+    heart:{
+      name:'Heart Stamp', spacing:1.2, pressureSensitive:false, composite:'source-over',
+      stamp(ctx,x,y,size,color,opacity){
+        const s=size*0.9*(0.85+Math.random()*0.3);
+        const rot=(Math.random()-0.5)*0.6;
+        ctx.save(); ctx.translate(x,y); ctx.rotate(rot);
+        ctx.fillStyle=withAlpha(color,opacity);
+        heartPath(ctx,0,-s*0.5,s); ctx.fill();
+        ctx.restore();
+      }
+    },
+    neon:{
+      name:'Neon Glow', spacing:0.12, pressureSensitive:false, composite:'source-over',
+      stamp(ctx,x,y,size,color,opacity){
+        ctx.fillStyle=withAlpha(color,opacity*0.10);
+        ctx.beginPath(); ctx.arc(x,y,size*0.9,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle=withAlpha(color,opacity*0.28);
+        ctx.beginPath(); ctx.arc(x,y,size*0.5,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle=withAlpha(lighten(color,0.6),opacity*0.9);
+        ctx.beginPath(); ctx.arc(x,y,size*0.2,0,Math.PI*2); ctx.fill();
+      }
+    }
+  };
+  const PEN_ORDER = ['fountain','ballpoint','gel'];
+  const BRUSH_ORDER = ['round','marker','highlighter','watercolor','pencil','charcoal','crayon','chalk','calligraphy','airbrush','glitter','heart','neon'];
+  Object.keys(BRUSHES).forEach(id=>BRUSHES[id].id=id);
+
+  /* ============ Canvas + drawing engine ============ */
+  const board = document.getElementById('board');
+  const ctx = board.getContext('2d');
+  let drawing=false, lastPoint=null, lastTime=0, strokeCount=0;
+  let currentBrushId='round', currentSize=20, currentOpacity=1, currentColor='#FF5DA2';
+  let undoStack=[];
+  let sprayInterval=null;
+
+  function newCanvas(w,h){
+    board.width=w; board.height=h;
+    ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,w,h);
+    undoStack=[]; strokeCount=0;
+  }
+  function pushUndo(){
+    if(undoStack.length>=15) undoStack.shift();
+    undoStack.push(ctx.getImageData(0,0,board.width,board.height));
+  }
+  function undo(){
+    if(undoStack.length===0) return;
+    const prev=undoStack.pop();
+    ctx.putImageData(prev,0,0);
+  }
+  function clearCanvas(){
+    pushUndo();
+    ctx.fillStyle='#ffffff';
+    ctx.fillRect(0,0,board.width,board.height);
+  }
+
+  function getPos(e){
+    const rect=board.getBoundingClientRect();
+    const scaleX=board.width/rect.width, scaleY=board.height/rect.height;
+    return { x:(e.clientX-rect.left)*scaleX, y:(e.clientY-rect.top)*scaleY };
+  }
+
+  function drawSegment(p0,p1,speedFactor){
+    const brush=BRUSHES[currentBrushId];
+    if(eraserMode){
+      ctx.save();
+      ctx.globalCompositeOperation='destination-out';
+      ctx.beginPath();
+      ctx.arc(p1.x,p1.y,currentSize/2,0,Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+    ctx.save();
+    ctx.globalCompositeOperation = brush.composite || 'source-over';
+    const dist=Math.hypot(p1.x-p0.x,p1.y-p0.y);
+    const spacing=Math.max(0.6, currentSize*brush.spacing);
+    const steps=Math.max(1, Math.ceil(dist/spacing));
+    const angle=Math.atan2(p1.y-p0.y,p1.x-p0.x);
+    const size = brush.pressureSensitive ? currentSize*(1-speedFactor*0.35) : currentSize;
+    for(let i=1;i<=steps;i++){
+      const t=i/steps;
+      const x=p0.x+(p1.x-p0.x)*t, y=p0.y+(p1.y-p0.y)*t;
+      brush.stamp(ctx,x,y,size,currentColor,currentOpacity,angle,speedFactor);
+    }
+    ctx.restore();
+  }
+
+  board.addEventListener('pointerdown', e=>{
+    drawing=true; strokeCount++;
+    board.setPointerCapture(e.pointerId);
+    pushUndo();
+    const pos=getPos(e);
+    lastPoint=pos; lastTime=performance.now();
+    drawSegment(pos,pos,0); // single tap mark
+    if(currentBrushId==='airbrush'){
+      sprayInterval=setInterval(()=>{
+        if(!lastPoint) return;
+        ctx.save(); ctx.globalCompositeOperation='source-over';
+        BRUSHES.airbrush.stamp(ctx,lastPoint.x,lastPoint.y,currentSize,currentColor,currentOpacity);
+        ctx.restore();
+      },40);
+    }
+  });
+  board.addEventListener('pointermove', e=>{
+    if(!drawing) return;
+    const pos=getPos(e);
+    const now=performance.now();
+    const dt=Math.max(1, now-lastTime);
+    const dist=Math.hypot(pos.x-lastPoint.x,pos.y-lastPoint.y);
+    const speed=dist/dt;
+    const speedFactor=Math.min(1, speed/1.5);
+    drawSegment(lastPoint,pos,speedFactor);
+    lastPoint=pos; lastTime=now;
+  });
+  function endStroke(){
+    if(!drawing) return;
+    drawing=false;
+    if(sprayInterval){ clearInterval(sprayInterval); sprayInterval=null; }
+    lastPoint=null;
+  }
+  board.addEventListener('pointerup', endStroke);
+  board.addEventListener('pointerleave', endStroke);
+  board.addEventListener('pointercancel', endStroke);
+
+  /* ============ Brush gallery ============ */
+  function renderBrushPreview(canvas, brush){
+    const pctx=canvas.getContext('2d');
+    pctx.clearRect(0,0,canvas.width,canvas.height);
+    const pts=[{x:8,y:28},{x:24,y:10},{x:40,y:30},{x:56,y:12},{x:66,y:22}];
+    const size = brush.id==='heart' ? 14 : (brush.id==='glitter' ? 12 : 10);
+    pctx.save();
+    pctx.globalCompositeOperation = brush.composite || 'source-over';
+    for(let i=0;i<pts.length-1;i++){
+      const p0=pts[i], p1=pts[i+1];
+      const dist=Math.hypot(p1.x-p0.x,p1.y-p0.y);
+      const spacing=Math.max(0.6,size*brush.spacing);
+      const steps=Math.max(1,Math.ceil(dist/spacing));
+      const angle=Math.atan2(p1.y-p0.y,p1.x-p0.x);
+      for(let s=1;s<=steps;s++){
+        const t=s/steps;
+        const x=p0.x+(p1.x-p0.x)*t, y=p0.y+(p1.y-p0.y)*t;
+        brush.stamp(pctx,x,y,size,'#FF5DA2',1,angle,0);
+      }
+    }
+    pctx.restore();
+  }
+
+  function buildGallery(containerId, ids){
+    const grid=document.getElementById(containerId);
+    ids.forEach(id=>{
+      const b=BRUSHES[id];
+      const btn=document.createElement('button');
+      btn.className='brush-btn'; btn.dataset.id=id; btn.type='button';
+      btn.innerHTML=`<canvas width="72" height="40"></canvas><span>${b.name}</span>`;
+      btn.addEventListener('click',()=>selectBrush(id));
+      grid.appendChild(btn);
+      renderBrushPreview(btn.querySelector('canvas'), b);
+    });
+  }
+  function selectBrush(id){
+    currentBrushId=id;
+    document.querySelectorAll('.brush-btn').forEach(el=>el.classList.toggle('active', el.dataset.id===id));
+  }
+  buildGallery('penGrid', PEN_ORDER);
+  buildGallery('brushGrid', BRUSH_ORDER);
+  selectBrush('fountain');
+
+  /* ============ Size & opacity ============ */
+  const sizeRange=document.getElementById('sizeRange');
+  const opacityRange=document.getElementById('opacityRange');
+  const sizeVal=document.getElementById('sizeVal');
+  const opacityVal=document.getElementById('opacityVal');
+  sizeRange.addEventListener('input', ()=>{ currentSize=+sizeRange.value; sizeVal.textContent=currentSize+'px'; });
+  opacityRange.addEventListener('input', ()=>{ currentOpacity=(+opacityRange.value)/100; opacityVal.textContent=opacityRange.value+'%'; });
+
+  /* ============ Colors ============ */
+  const PALETTE=['#FF5DA2','#FF8FC0','#FFC2DD','#C9A6FF','#9B6BFF','#A7C7FF','#8FE3E3','#8FE0A8','#FFE066','#FFB07C','#FF6F61','#C2185B','#7A3B69','#3B1E40','#FFFFFF','#F2C14E'];
+  const swatchGrid=document.getElementById('swatchGrid');
+  PALETTE.forEach((hex,i)=>{
+    const sw=document.createElement('button');
+    sw.className='swatch'; sw.type='button';
+    sw.style.background=hex;
+    if(i===0) sw.classList.add('active');
+    sw.addEventListener('click',()=>{
+      currentColor=hex;
+      document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
+      sw.classList.add('active');
+      document.getElementById('customColor').value=hex;
+    });
+    swatchGrid.appendChild(sw);
+  });
+  document.getElementById('customColor').addEventListener('input', e=>{
+    currentColor=e.target.value;
+    document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
+  });
+
+  /* ============ Canvas size controls ============ */
+  const sizeSelect=document.getElementById('sizeSelect');
+  const customW=document.getElementById('customW');
+  const customH=document.getElementById('customH');
+  const applyCustom=document.getElementById('applyCustom');
+  function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
+  sizeSelect.addEventListener('change', ()=>{
+    const v=sizeSelect.value;
+    const show = v==='custom';
+    customW.style.display = show?'inline-block':'none';
+    customH.style.display = show?'inline-block':'none';
+    applyCustom.style.display = show?'inline-block':'none';
+    if(show) return;
+    const [w,h]=v.split('x').map(Number);
+    newCanvas(w,h);
+  });
+  applyCustom.addEventListener('click', ()=>{
+    const w=clamp(+customW.value||800,200,1800);
+    const h=clamp(+customH.value||600,200,1800);
+    newCanvas(w,h);
+  });
+
+  /* ============ Toolbar actions ============ */
+  
+  let eraserMode=false;
+  const eraserBtn=document.getElementById('eraserBtn');
+  eraserBtn.addEventListener('click',()=>{
+    eraserMode=!eraserMode;
+    eraserBtn.classList.toggle('eraser-active',eraserMode);
+  });
+
+  document.getElementById('undoBtn').addEventListener('click', undo);
+  document.getElementById('clearBtn').addEventListener('click', clearCanvas);
+  document.getElementById('downloadBtn').addEventListener('click', ()=>{
+    const link=document.createElement('a');
+    link.download='gifts-for-you.png';
+    link.href=board.toDataURL('image/png');
+    link.click();
+  });
+  document.addEventListener('keydown', e=>{
+    if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z'){ e.preventDefault(); undo(); }
+  });
+
+  /* ============ Welcome overlay ============ */
+  document.getElementById('startBtn').addEventListener('click', ()=>{
+    document.getElementById('welcomeOverlay').classList.add('hidden');
+  });
+
+  /* ============ Rotate gate ============ */
+  let rotateGateActive=false;
+  function isPortrait(){ return window.innerHeight > window.innerWidth; }
+  function onOrientationCheck(){
+    if(!rotateGateActive) return;
+    if(!isPortrait()) destroyRotateMessage();
+  }
+  function spawnHeartDust(overlay){
+    const icons=['💗','*','💞','🌸'];
+    for(let i=0;i<10;i++){
+      const s=document.createElement('span');
+      s.className='heart-dust';
+      s.textContent=icons[Math.floor(Math.random()*icons.length)];
+      s.style.left=(15+Math.random()*70)+'%';
+      s.style.top=(38+Math.random()*20)+'%';
+      s.style.fontSize=(1+Math.random()*0.9)+'rem';
+      s.style.animationDelay=(Math.random()*0.6)+'s';
+      s.style.animationDuration=(1.8+Math.random()*1)+'s';
+      overlay.appendChild(s);
+      setTimeout(()=>s.remove(), 3200);
+    }
+  }
+  function destroyRotateMessage(){
+    rotateGateActive=false;
+    window.removeEventListener('resize', onOrientationCheck);
+    window.removeEventListener('orientationchange', onOrientationCheck);
+    const overlay=document.getElementById('rotateOverlay');
+    overlay.classList.add('destroying');
+    spawnHeartDust(overlay);
+    setTimeout(()=>{
+      overlay.classList.add('hidden');
+      overlay.classList.remove('destroying');
+      document.getElementById('welcomeOverlay').classList.remove('hidden');
+    }, 2200);
+  }
+  function initRotateGate(){
+    const rotateOverlay=document.getElementById('rotateOverlay');
+    const welcomeOverlay=document.getElementById('welcomeOverlay');
+    if(isPortrait()){
+      rotateGateActive=true;
+      rotateOverlay.classList.remove('hidden');
+      window.addEventListener('resize', onOrientationCheck);
+      window.addEventListener('orientationchange', onOrientationCheck);
+    } else {
+      welcomeOverlay.classList.remove('hidden');
+    }
+  }
+
+  /* ============ Init ============ */
+  newCanvas(900,650);
+  initRotateGate();
+})();
+</script>
+</body>
+</html>
